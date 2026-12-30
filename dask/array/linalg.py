@@ -1489,6 +1489,9 @@ def norm(x, ord=None, axis=None, keepdims=False):
         if len(axis) == 1:
             raise ValueError("Invalid norm order for vectors.")
 
+    # As in NumPy, promote before abs or powers can overflow integer inputs.
+    if x.dtype.kind in "biu":
+        x = x.astype(np.float64)
     r = abs(x)
 
     if ord is None:

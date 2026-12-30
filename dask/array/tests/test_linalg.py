@@ -1138,3 +1138,17 @@ def test_norm_implemented_errors(shape, chunks, axis, norm, keepdims):
     if len(shape) > 2 and len(axis) == 2:
         with pytest.raises(NotImplementedError):
             da.linalg.norm(d, ord=norm, axis=axis, keepdims=keepdims)
+
+
+@pytest.mark.parametrize(
+    "x, ord",
+    [
+        (np.array([30000, 40000], dtype=np.uint16), None),
+        (np.array([-128, 3], dtype=np.int8), np.inf),
+        (np.array([3, 4], dtype=np.int32), -1),
+        (np.array([[30000, 40000]], dtype=np.uint16), "fro"),
+    ],
+)
+def test_norm_integer_inputs(x, ord):
+    a = da.from_array(x, chunks=1)
+    assert_eq(da.linalg.norm(a, ord=ord), np.linalg.norm(x, ord=ord))
